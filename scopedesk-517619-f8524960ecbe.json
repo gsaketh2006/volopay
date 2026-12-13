@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "scopedesk-517619",
+  "private_key_id": "f8524960ecbe94b17b41482b607f39220e1c991b",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCuZGKoheb/n4n0\nfmMoY+Zq+VHFqFsAP5bvl3R1wyUseN0I7iIaiBLChAHCmkD2c/eOjGP2fm0/A6GI\nlsi736JH+X6tHmoXRXJsdabH39f4OF7+GXJsrjH0M+6xOmUz3Z9FxHMb14MdYIj+\nTJAA1VKSMefupst0pLoAG2pcR5/LJcPdsgxn+tNpiVtYtMc+3hezf7j4HMqyIVTH\n0JvdKbJsoD2s3D7zdTxRDTgscWwU3vWC63WMEV5lWakn5CkCRih10mMLCAtsFCwJ\n7gRuahzZ0Q0k1NBIeHcNv5/WuxsANlKVArhpY/yY/77AS2UXRYcAAK9whEVKAaS0\nMq48tAd5AgMBAAECggEACACZc5DVa6raYNd0Q5QcX8Tgc9JiZQc5LPX4hTdDtOzR\nsIlQ4LVlLi5yVqFo1FMekhiu6Gg4j7j7obHQznVk7apgUQX0w1JpMKeDbc3y2JqQ\nAIpe/eeBnLc0JeDMNQ5ff4stgKKpvkbbcnCr9cXULw41ANzMuD9sCflrSFNaQ0jK\nB9Sf6yob/jOIID5SJYq97XJ4HCmByExs6ptV46nkD4qdS/mhEgL3bOhBrGVBYxFl\nBwt6Fojh1hFFgKAs6+gweFFYNXUBPLF7JN/ryZy/u146PiokGOh79V1n4j/iCbYj\nIB1WZfpqfMpRGo2FJXKP1pJSj+OMB9uTx54WHbj74wKBgQDfcNnLcuXWhw2+kexn\n+FJRzA08TwasQQCfqNh77iEL/+r0h5NVl+peJv4S1Vnv5ee5SvLjPpCzf9CE/fgh\nrXO/aWnnfCa9dRDHME7sF4qC25O5i8DhUF1RdHxD//Z1rtJiMh3/JCX0RdlA4RX1\n4LyVXPjfImP01v2YRsgDchnElwKBgQDHzddhmqrFX30TAqgPIeZvX86zBPhdD22B\n0AtYuLMNuyVB6SqeqhXTHf1j4vFvZ254zLHP0oyC1yyclWDv2uLgLpXGqjIobKXJ\nN7bkHJFBkjNqvGXpyhAXgZEo8h889lMShqh6kt4frtKIQFpLTREwiKLgb4U8+wND\nHxYgHr3GbwKBgE6ARnR9BJTvU/vdJrKMgtdsGkZS+WQxXje5yX0Y95FQs0qAC1pq\nChRUHLWfMX7gRh5KX7VI+OunfyoKVE/4sY7RSTzj2HR9mYxxw3ic+LPq0ybAG97N\nLkv84d++IOfNqOqI8xL9rzv4AlESA3YkI/1R8bnrSjTuB6ClVYYoYzc3AoGAHfZ8\naiKroVWkiAlJ8pr+14zijm4cYLhDj8gHK5LnJxP9jljND2YqR7KjoSsTUcWNB4iK\n0cOdVrG1+vVbyBxnEX9q7pPvWaiRZA962dJ+5fpqw4LlNZ4bs6q2fhFxJc86vfh7\no4YK0W2CHPSplclE3qZe5pFSxcZOwu4Sf1ac1vkCgYEAhSdkYI3252ZiedUPAJdf\nhKbONPJ7JWFJy0ZDhHvQCt8LU79PhVELMinnqz9q5uDnyrpqiqKjjnoN7KckW1+y\nCkJtOQd81nhZ66xGkxV5DkVVr8tvlcfbxnN2NsXFiX01EocC2B7+NWCXuLuVoKEi\nH/VEwiPgtm9KWwZ/hSlU6wY=\n-----END PRIVATE KEY-----\n",
+  "client_email": "scopedesk@scopedesk-517619.iam.gserviceaccount.com",
+  "client_id": "110548410499630233693",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/scopedesk%40scopedesk-517619.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
