@@ -3,10 +3,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/client",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/mcp", "destination": "/api" },
-    { "source": "/mcp/(.*)", "destination": "/api" },
-    { "source": "/health", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "/api/index.ts?__path=/api/$1" },
+    { "source": "/mcp", "destination": "/api/index.ts?__path=/mcp" },
+    { "source": "/mcp/(.*)", "destination": "/api/index.ts?__path=/mcp/$1" },
+    { "source": "/health", "destination": "/api/index.ts?__path=/health" },
     { "source": "/((?!api|mcp|health|assets/).*)", "destination": "/index.html" }
   ]
 }

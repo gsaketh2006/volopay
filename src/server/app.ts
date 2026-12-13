@@ -72,7 +72,11 @@ export function createApp() {
       ? altClientDistDir
       : null;
 
-  if (staticDir && (config.isProduction || process.env.SERVE_STATIC === 'true')) {
+  if (
+    staticDir &&
+    process.env.VERCEL !== '1' &&
+    (config.isProduction || process.env.SERVE_STATIC === 'true')
+  ) {
     app.use(express.static(staticDir));
     app.get('*', (req, res, next) => {
       if (

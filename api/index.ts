@@ -17,7 +17,34 @@ function ensureInitialized(): Promise<void> {
   return initPromise;
 }
 
+function restoreRewrittenUrl(req: IncomingMessage): void {
+  if (!req.url) return;
+  const parsed = new URL(req.url, 'http://localhost');
+  const originalPath = parsed.searchParams.get('__path');
+  if (!originalPath) return;
+  parsed.searchParams.delete('__path');
+  const qs = parsed.searchParams.toString();
+  req.url = qs ? `${originalPath}?${qs}` : originalPath;
+}
+
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  await ensureInitialized();
+  restoreRewrittenUrl(req);
+
+  try {
+    await ensureInitialized();
+  } catch (err) {
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'ScopeDesk database initialization failed. Check Vercel environment variables.',
+      })
+    );
+    return;
+  }
+
   return app(req as never, res as never);
 }
