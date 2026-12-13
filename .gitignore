@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+.env
+.env.local
+.test-data-*
+service-account*.json
+*google-credentials*.json
+*.log
+.DS_Store
+Thumbs.db

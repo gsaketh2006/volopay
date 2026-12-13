@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: scopedesk
+    runtime: node
+    plan: free
+    numInstances: 1
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_DRIVER
+        value: google_sheets
+      - key: GOOGLE_SHEETS_URL
+        value: https://docs.google.com/spreadsheets/d/10RoDA9no3hj2Naf0WajN7yIvbl1DoD8Beg3XiZewrNQ/edit?usp=sharing
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MCP_ACCESS_TOKEN
+        generateValue: true
+      - key: DEMO_USER_EMAIL
+        value: reviewer@scopedesk.demo
+      - key: DEMO_USER_PASSWORD
+        sync: false
+      - key: DEMO_USER_NAME
+        value: Demo Reviewer
+      - key: DEMO_WORKSPACE_NAME
+        value: Northstar Consulting Studio
