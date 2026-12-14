@@ -43,8 +43,13 @@ proposalRouter.get('/activity', async (req: AuthenticatedRequest, res, next) => 
 proposalRouter.get('/mcp-status', async (req: AuthenticatedRequest, res, next) => {
   try {
     const summary = await getMcpStatusSummary(req.user!.id);
-    const origin = `${req.protocol}://${req.get('host')}`;
-    const baseUrl = config.isProduction ? config.appBaseUrl || origin : origin;
+    const forwardedHost = req.header('x-forwarded-host')?.trim();
+    const forwardedProto = req.header('x-forwarded-proto')?.trim() || req.protocol;
+    const requestOrigin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : `${req.protocol}://${req.get('host')}`;
+    const baseUrl =
+      forwardedHost || !config.isProduction ? requestOrigin : config.appBaseUrl || requestOrigin;
     res.json({
       ...summary,
       endpoint_url: `${baseUrl}/mcp`,

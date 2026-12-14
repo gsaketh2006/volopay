@@ -94,6 +94,11 @@ async function getAccessToken(creds: ServiceAccountCredentials): Promise<string>
 
   if (!response.ok) {
     const errText = await response.text();
+    if (errText.includes('Invalid JWT Signature')) {
+      throw new Error(
+        `Google OAuth token exchange failed (400): Invalid JWT Signature. The service account private key in GOOGLE_SERVICE_ACCOUNT_JSON / service-account.json has likely been deleted, revoked, or malformed. Download a fresh JSON key from Google Cloud Console. Raw response: ${errText}`
+      );
+    }
     throw new Error(`Google OAuth token exchange failed (${response.status}): ${errText}`);
   }
 

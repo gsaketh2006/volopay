@@ -30,6 +30,9 @@ interface SessionPayload {
 }
 
 function signPayload(encodedPayload: string): string {
+  if (!config.sessionSecret) {
+    throw new Error('SESSION_SECRET is not configured.');
+  }
   return crypto
     .createHmac('sha256', config.sessionSecret)
     .update(encodedPayload)
@@ -47,7 +50,7 @@ export function createSessionToken(userId: string): string {
 }
 
 export function verifySessionToken(token: string | undefined): SessionPayload | null {
-  if (!token) return null;
+  if (!token || !config.sessionSecret) return null;
   const dotIndex = token.indexOf('.');
   if (dotIndex <= 0) return null;
   const encoded = token.slice(0, dotIndex);
@@ -145,11 +148,18 @@ export async function requireAuth(
   }
 }
 
+function shouldUseSecureCookies(): boolean {
+  return (
+    config.isProduction &&
+    (process.env.VERCEL === '1' || config.appBaseUrl.startsWith('https://'))
+  );
+}
+
 export function setSessionCookie(res: Response, token: string): void {
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProduction,
+    secure: shouldUseSecureCookies(),
     maxAge: SESSION_TTL_MS,
     path: '/',
   });
@@ -159,19 +169,26 @@ export function clearSessionCookie(res: Response): void {
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProduction,
+    secure: shouldUseSecureCookies(),
     path: '/',
   });
 }
 
 export function verifyMcpCredential(req: Request): boolean {
+  if (!config.mcpAccessToken) return false;
+
   const authHeader = req.header('authorization')?.trim() ?? '';
   const customToken =
     req.header('x-scopedesk-token')?.trim() ||
     req.header('x-api-key')?.trim() ||
     '';
+  const queryToken =
+    (typeof req.query?.token === 'string' ? req.query.token.trim() : '') ||
+    (typeof req.query?.access_token === 'string' ? req.query.access_token.trim() : '');
+  const pathMatch = req.path.match(/^\/t\/([^/]+)\/?$/);
+  const pathToken = pathMatch?.[1] ? decodeURIComponent(pathMatch[1]).trim() : '';
 
-  let provided = customToken;
+  let provided = customToken || queryToken || pathToken;
   if (!provided && authHeader.toLowerCase().startsWith('bearer ')) {
     provided = authHeader.slice(7).trim();
   }

@@ -11,6 +11,8 @@ import { getExcelPaths } from '../src/server/storage/excelStore.js';
 import { initializeDatabase } from '../src/server/storage/init.js';
 import { getWorkspaceOwner } from '../src/server/services/authService.js';
 import { publishProposal } from '../src/server/services/proposalService.js';
+import { getDataDir, getGoogleCredentials } from '../src/server/config.js';
+import vercelHandler from '../api/index.js';
 
 let server: http.Server;
 let baseUrl = '';
@@ -233,6 +235,105 @@ describe('ScopeDesk Genuine MCP Server (/mcp) with Excel Storage', () => {
     } finally {
       if (prev === undefined) delete process.env.MCP_STATELESS;
       else process.env.MCP_STATELESS = prev;
+    }
+  });
+
+  it('supports tokenized URL query auth (?token=...) for Claude.ai custom connectors', async () => {
+    const badQueryRes = await fetch(`${baseUrl}/mcp?token=wrong-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }),
+    });
+    assert.equal(badQueryRes.status, 401);
+
+    const prev = process.env.MCP_STATELESS;
+    process.env.MCP_STATELESS = 'true';
+    try {
+      const transport = new StreamableHTTPClientTransport(
+        new URL(`${baseUrl}/mcp?token=${encodeURIComponent(process.env.MCP_ACCESS_TOKEN!)}`)
+      );
+      const client = new Client({ name: 'query-token-test', version: '1.0.0' });
+      await client.connect(transport);
+      const tools = await client.listTools();
+      assert.equal(tools.tools.length, 4);
+      await transport.close();
+
+      // Also support path-based token (/mcp/t/<token>) when query params are stripped
+      const pathTransport = new StreamableHTTPClientTransport(
+        new URL(`${baseUrl}/mcp/t/${encodeURIComponent(process.env.MCP_ACCESS_TOKEN!)}`)
+      );
+      const pathClient = new Client({ name: 'path-token-test', version: '1.0.0' });
+      await pathClient.connect(pathTransport);
+      const pathTools = await pathClient.listTools();
+      assert.equal(pathTools.tools.length, 4);
+      await pathTransport.close();
+    } finally {
+      if (prev === undefined) delete process.env.MCP_STATELESS;
+      else process.env.MCP_STATELESS = prev;
+    }
+  });
+
+  it('handles Vercel rewrite URLs for /health and /.well-known/* cleanly', async () => {
+    const vercelServer = http.createServer((req, res) => {
+      void vercelHandler(req, res);
+    });
+    await new Promise<void>((resolve) => vercelServer.listen(0, resolve));
+    const addr = vercelServer.address();
+    assert(addr && typeof addr === 'object');
+    const vercelUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      const healthRes = await fetch(`${vercelUrl}/api/index.ts?__path=/health`);
+      assert.equal(healthRes.status, 200);
+      const healthBody = await healthRes.json();
+      assert.equal(healthBody.status, 'ok');
+
+      const wellKnownRes = await fetch(
+        `${vercelUrl}/api/index.ts?__path=/.well-known/oauth-protected-resource`
+      );
+      assert.equal(wellKnownRes.status, 404);
+      assert.match(wellKnownRes.headers.get('content-type') || '', /application\/json/);
+    } finally {
+      await new Promise<void>((resolve) => vercelServer.close(() => resolve()));
+    }
+  });
+
+  it('parses quoted and base64-encoded GOOGLE_SERVICE_ACCOUNT_JSON values', () => {
+    const prevJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+    const sample = JSON.stringify({
+      client_email: 'test@example.iam.gserviceaccount.com',
+      private_key: '-----BEGIN PRIVATE KEY-----\\nABC\\n-----END PRIVATE KEY-----\\n',
+    });
+
+    try {
+      process.env.GOOGLE_SERVICE_ACCOUNT_JSON = `'${sample}'`;
+      const fromQuoted = getGoogleCredentials();
+      assert.equal(fromQuoted?.clientEmail, 'test@example.iam.gserviceaccount.com');
+      assert.equal(fromQuoted?.privateKey.includes('\nABC\n'), true);
+
+      process.env.GOOGLE_SERVICE_ACCOUNT_JSON = Buffer.from(sample, 'utf8').toString('base64');
+      const fromBase64 = getGoogleCredentials();
+      assert.equal(fromBase64?.clientEmail, 'test@example.iam.gserviceaccount.com');
+    } finally {
+      if (prevJson === undefined) delete process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+      else process.env.GOOGLE_SERVICE_ACCOUNT_JSON = prevJson;
+    }
+  });
+
+  it('redirects relative DATA_DIR to os.tmpdir() on Vercel to avoid read-only /var/task/data', () => {
+    const prevVercel = process.env.VERCEL;
+    const prevDataDir = process.env.DATA_DIR;
+    try {
+      process.env.VERCEL = '1';
+      process.env.DATA_DIR = './data';
+      const dir = getDataDir();
+      assert.equal(dir.endsWith('scopedesk-data'), true);
+      assert.equal(dir.includes('var/task'), false);
+    } finally {
+      if (prevVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = prevVercel;
+      if (prevDataDir === undefined) delete process.env.DATA_DIR;
+      else process.env.DATA_DIR = prevDataDir;
     }
   });
 });

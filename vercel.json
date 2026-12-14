@@ -7,6 +7,7 @@
     { "source": "/mcp", "destination": "/api/index.ts?__path=/mcp" },
     { "source": "/mcp/(.*)", "destination": "/api/index.ts?__path=/mcp/$1" },
     { "source": "/health", "destination": "/api/index.ts?__path=/health" },
-    { "source": "/((?!api|mcp|health|assets/).*)", "destination": "/index.html" }
+    { "source": "/.well-known/(.*)", "destination": "/api/index.ts?__path=/.well-known/$1" },
+    { "source": "/((?!api|mcp|health|assets/|\\.well-known/).*)", "destination": "/index.html" }
   ]
 }

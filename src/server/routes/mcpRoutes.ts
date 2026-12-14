@@ -66,14 +66,16 @@ mcpRouter.use((req, res, next) => {
       res,
       401,
       -32001,
-      'Unauthorized: provide a valid MCP token via Authorization: Bearer <token> or X-ScopeDesk-Token.'
+      'Unauthorized: provide a valid MCP token via Authorization: Bearer <token>, X-ScopeDesk-Token, or ?token=<token>.'
     );
     return;
   }
   next();
 });
 
-mcpRouter.post('/', async (req, res) => {
+const MCP_ROUTE_PATHS = ['/', '/t/:token'];
+
+mcpRouter.post(MCP_ROUTE_PATHS, async (req, res) => {
   try {
     if (isStatelessMode()) {
       const baseUrl = resolveBaseUrl(req);
@@ -169,7 +171,7 @@ mcpRouter.post('/', async (req, res) => {
   }
 });
 
-mcpRouter.get('/', async (req, res) => {
+mcpRouter.get(MCP_ROUTE_PATHS, async (req, res) => {
   try {
     if (isStatelessMode()) {
       res.setHeader('Allow', 'POST');
@@ -194,7 +196,7 @@ mcpRouter.get('/', async (req, res) => {
   }
 });
 
-mcpRouter.delete('/', async (req, res) => {
+mcpRouter.delete(MCP_ROUTE_PATHS, async (req, res) => {
   try {
     if (isStatelessMode()) {
       res.status(200).json({ ok: true });

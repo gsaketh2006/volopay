@@ -157,11 +157,14 @@ export function ConnectClaudePage() {
             <p className="text-xs leading-relaxed text-muted">
               ScopeDesk protects <code>/mcp</code> with your workspace{' '}
               <code>MCP_ACCESS_TOKEN</code> (not an AI API key). Configure Claude&apos;s custom
-              connector or MCP client to send one of the following HTTP headers:
+              connector or MCP client using either an HTTP header or the tokenized URL below:
             </p>
             <div className="rounded-md border border-border bg-canvas p-3 font-mono text-xs text-ink space-y-1">
               <div>Authorization: Bearer &lt;MCP_ACCESS_TOKEN&gt;</div>
               <div>X-ScopeDesk-Token: &lt;MCP_ACCESS_TOKEN&gt;</div>
+              <div className="pt-1 text-muted">Or tokenized URL (for Claude.ai custom connectors):</div>
+              <div className="break-all">{endpointUrl}/t/&lt;MCP_ACCESS_TOKEN&gt;</div>
+              <div className="break-all">{endpointUrl}?token=&lt;MCP_ACCESS_TOKEN&gt;</div>
             </div>
           </div>
 

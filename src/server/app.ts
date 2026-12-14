@@ -82,6 +82,7 @@ export function createApp() {
       if (
         req.path.startsWith('/api') ||
         req.path.startsWith('/mcp') ||
+        req.path.startsWith('/.well-known') ||
         req.path === '/health'
       ) {
         next();

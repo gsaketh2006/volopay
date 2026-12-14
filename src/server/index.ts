@@ -1,8 +1,18 @@
-import { config, getGoogleSpreadsheetId, getStorageDriver } from './config.js';
+import {
+  config,
+  getGoogleSpreadsheetId,
+  getMissingProductionEnvVars,
+  getStorageDriver,
+} from './config.js';
 import { createApp } from './app.js';
 import { initializeDatabase } from './storage/init.js';
 
 async function main() {
+  const missingEnv = getMissingProductionEnvVars();
+  if (missingEnv.length > 0) {
+    throw new Error(`Missing required environment variable(s): ${missingEnv.join(', ')}`);
+  }
+
   const driver = getStorageDriver();
   if (driver === 'google_sheets') {
     console.log(
